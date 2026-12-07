@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scirpt Apple of Fortune </title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #090e1b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+header h1 {
+  color: #f5c542;
+  font-size: 26px;
+}
+
+header p {
+  color: #8996ad;
+  font-size: 13px;
+}
+
+.status {
+  background: #18243a;
+  padding: 13px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 15px;
+  color: #aebbd1;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  background: #18243a;
+  border-radius: 12px;
+  padding: 14px 4px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  color: #f5c542;
+  font-size: 23px;
+}
+
+.stat span {
+  display: block;
+  color: #aab4c5;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.panel {
+  background: #18243a;
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.panel h3 {
+  text-align: center;
+  color: #f5c542;
+  margin-top: 5px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.apple {
+  aspect-ratio: 1;
+  background: #26344d;
+  border: 1px solid #3a4a65;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  transition: .2s;
+}
+
+.apple.safe {
+  background: #104c36;
+  border-color: #20bd7a;
+}
+
+.apple.loss {
+  background: #592b34;
+  border-color: #ef596b;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+button {
+  border: none;
+  padding: 15px 5px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.new {
+  background: #e8b52e;
+  color: #171717;
+}
+
+.reveal {
+  background: #20a875;
+  color: white;
+}
+
+.info {
+  background: #101a2c;
+  padding: 13px;
+  border-radius: 10px;
+  line-height: 2;
+  font-size: 13px;
+  color: #bac6d8;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  background: #101a2c;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #697991;
+  padding: 20px 0;
+  font-size: 12px;
+}
+
+@media(max-width:350px) {
+  .board { gap: 5px; }
+  .apple { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>🍎 Apple of Fortune</h1>
+  <p>1Xbet . MELBET . Linebet . BetJan</p>
+</header>
+
+<div class="news-box" style="background:#1e293b; color:##00ffc0; padding:10px; overflow:hidden; white-space:nowrap; border-radius:100px;">
+  <div style="display:inline-block; padding-left:100%; animation: moveRTL 8s linear infinite;">
+    البروموكود :MKG6997
+  </div>
+</div>
+<style>
+  @keyframes moveRTL {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
+
+<div class="status" id="status">
+  الجولة جاهزة
+</div>
+
+<div class="stats">
+
+  <div class="stat">
+    <strong id="roundNumber">0</strong>
+    <span>الجولات</span>
+  </div>
+
+  <div class="stat">
+    <strong id="safeCount">0</strong>
+    <span>تفاحات سليمة</span>
+  </div>
+
+  <div class="stat">
+    <strong id="lossCount">0</strong>
+    <span>تفاحات خاسرة</span>
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <h3>🍏 شبكة التفاحات</h3>
+
+  <div class="board" id="board"></div>
+
+  <div class="buttons">
+
+    <button class="new" onclick="newRound()">
+      🔄 جولة جديدة
+    </button>
+
+    <button class="reveal" id="revealBtn"
+      onclick="revealNext()" disabled>
+      🔍 كشف التفاحات 
+    </button>
+
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <h3>📊 إحصائيات الجولة</h3>
+      
+  <div class="info" id="roundInfo">
+    ابدأ جولة جديدة لعرض الإحصائيات.
+  </div>
+
+<div class="panel">
+<h3>💵💵💵</h3>الإيداع</h3>
+<footer>فدافون كاش: 01065134744</footer>
+<div class="status" id="pointsStatus" style="background: #102a22; color: #20bd7a; font-weight: bold; margin-bottom: 15px;">
+  رصيدك الحالي: <span id="userPoints">0.00</span>جنيه 
+</div>
+
+  <p style="text-align:center;color:#aab4c5">
+    طلب إضافة اموال 
+  </p>
+
+  <div class="buttons">
+    <button class="new" onclick="requestPoints(250)">250جنيه</button>
+    <button class="new" onclick="requestPoints(1000)">1000جنيه</button>
+    <button class="new" onclick="requestPoints(2000)">2000 جنيه</button>
+    <button class="new" onclick="requestPoints(3000)">3000 جنيه</button>
+  </div>
+
+<input id="customAmount" type="number" placeholder="مبلغ اخر" style="width:100%;padding:14px;margin-top:12px;border-radius:200px;border:0">
+
+<input id="senderPhone" type="text" placeholder="رقم المرسل" style="width:100%;padding:14px;margin-top:5px;border-radius:200px;border:0">
+
+  <button class="reveal" onclick="requestPoints()">
+    إرسال طلب الإيداع
+  </button>
+
+  <div class="info" id="depositStatus">
+    لا توجد طلبات جديدة.
+  </div>
+</div>
+
+</div>
+
+<div class="panel">
+
+  <h3>📜 سجل الجولات</h3>
+
+  <div id="history">
+    لا توجد جولات حتى الآن.
+  </div>
+
+</div>
+
+<footer>
+  Apple of Fortune Scirpt © 2026
+  <br><br>
+  محاكي تعليمي مستقل
+</footer>
+
+</div>
+<script>
+          
+    function requestPoints(amount) {
+      const customAmountInput = document.getElementById("customAmount");
+      const senderPhoneInput = document.getElementById("senderPhone");
+      const depositStatus = document.getElementById("depositStatus");
+
+      let finalAmount = amount;
+      if (!finalAmount) {
+        finalAmount = customAmountInput ? customAmountInput.value : "";
+      }
+
+      const senderPhone = senderPhoneInput ? senderPhoneInput.value.trim() : "";
+
+      // التحقق من إدخال المبلغ ورقم المرسل
+      if (!finalAmount || finalAmount <= 0 || !senderPhone) {
+        if (depositStatus) {
+          depositStatus.innerHTML = "⚠️ عذراً، يجب إدخال المبلغ ورقم المرسل كاملاً.";
+          depositStatus.style.color = "#ef596b";
+        } else {
+          alert("يرجى إدخال المبلغ ورقم المرسل.");
+        }
+        return;
+      }
+
+      // التحقق من أن رقم الهاتف يتكون من 11 رقماً بالضبط وأنه أرقام فقط
+      const phoneRegex = /^\d{11}$/;
+      if (!phoneRegex.test(senderPhone)) {
+        if (depositStatus) {
+          depositStatus.innerHTML = "⚠️ عذراً، يجب أن يكون رقم المرسل مكوناً من 11 رقماً بالضبط.";
+          depositStatus.style.color = "#ef596b";
+        } else {
+          alert("يجب أن يكون رقم المرسل مكوناً من 11 رقماً بالضبط.");
+        }
+        return;
+      }
+
+      const btn = event.target;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = "⏳ في انتظار موافقة الإدارة...";
+      btn.style.background = "#4a5568";
+      btn.disabled = true;
+
+      // ضع التوكن والآيدي الخاص بك هنا 👇
+      const botToken = "9120723651:AAE7zvt8ouue5bZMPoorFvYL4XK96Qz1sVs";
+      const chatId = "8829810694";
+      const requestId = Date.now(); // رقم مميز لكل طلب
+
+      const message = `🔔 طلب إيداع جديد (#${requestId}):\n💰 المبلغ: ${finalAmount} جنيه\n📱 رقم المرسل: ${senderPhone}`;
+
+      // إعداد أزرار الموافقة والرفض في تيليجرام
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "✅ موافقة", callback_data: `approve_${requestId}_${finalAmount}` },
+            { text: "❌ رفض", callback_data: `reject_${requestId}` }
+          ]
+        ]
+      };
+
+      const url = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}&reply_markup=${encodeURIComponent(JSON.stringify(keyboard))}`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.ok) {
+            if (depositStatus) {
+              depositStatus.innerHTML = "⏳ تم إرسال الطلب، في انتظار الموافقة...";
+              depositStatus.style.color = "#f5c542";
+            }
+            // بدء مراقبة ردك في تيليجرام
+            waitForAdminResponse(botToken, requestId, Number(finalAmount), btn, originalText);
+          } else {
+            if (depositStatus) {
+              depositStatus.innerHTML = "❌ فشل إرسال الطلب، تأكد من إعدادات البوت.";
+              depositStatus.style.color = "#ef596b";
+            }
+            resetButton(btn, originalText);
+          }
+        })
+        .catch(() => {
+          if (depositStatus) {
+            depositStatus.innerHTML = "❌ خطأ في الاتصال بالشبكة.";
+            depositStatus.style.color = "#ef596b";
+          }
+          resetButton(btn, originalText);
+        });
+    }
+
+    let checkApprovalInterval = null;
+
+    // دالة لمراقبة ضغطك على زر الموافقة أو الرفض في تيليجرام
+    function waitForAdminResponse(botToken, requestId, amount, btn, originalText) {
+      const depositStatus = document.getElementById("depositStatus");
+      let lastUpdateId = 0;
+
+      if (checkApprovalInterval) clearInterval(checkApprovalInterval);
+
+      checkApprovalInterval = setInterval(() => {
+        fetch(`https://api.telegram.org/bot${botToken}/getUpdates?offset=${lastUpdateId + 1}`)
+          .then(res => res.json())
+          .then(data => {
+            if (!data.ok || !data.result.length) return;
+
+            data.result.forEach(update => {
+              lastUpdateId = update.update_id;
+
+              if (update.callback_query) {
+                const cbData = update.callback_query.data;
+                const cbId = update.callback_query.id;
+                const msgId = update.callback_query.message.message_id;
+                const chatId = update.callback_query.message.chat.id;
+
+                // في حالة الموافقة
+                if (cbData === `approve_${requestId}_${amount}`) {
+                  clearInterval(checkApprovalInterval);
+
+                  // إضافة المبلغ لرصيد المستخدم وتحديث الشاشة
+                  userPoints += amount;
+                  document.getElementById("userPoints").innerText = userPoints;
+
+                  if (depositStatus) {
+                    depositStatus.innerHTML = `✅ تمت الموافقة! تم إضافة ${amount} جنيه إلى رصيدك.`;
+                    depositStatus.style.color = "#20bd7a";
+                  }
+                  resetButton(btn, originalText);
+
+                  // تحديث الرسالة في تيليجرام وإخفاء الأزرار
+                  fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery?callback_query_id=${cbId}&text=تمت الموافقة وإضافة الرصيد`);
+                  fetch(`https://api.telegram.org/bot${botToken}/editMessageText?chat_id=${chatId}&message_id=${msgId}&text=${encodeURIComponent("✅ تم قبول الطلب وإضافة " + amount + " جنيه.")}`);
+                }
+
+                // في حالة الرفض
+                if (cbData === `reject_${requestId}`) {
+                  clearInterval(checkApprovalInterval);
+                  if (depositStatus) {
+                    depositStatus.innerHTML = "❌ عذراً، تم رفض طلب الإيداع من قبل الإدارة.";
+                    depositStatus.style.color = "#ef596b";
+                  }
+                  resetButton(btn, originalText);
+
+                  fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery?callback_query_id=${cbId}&text=تم رفض الطلب`);
+                  fetch(`https://api.telegram.org/bot${botToken}/editMessageText?chat_id=${chatId}&message_id=${msgId}&text=${encodeURIComponent("❌ تم رفض طلب الإيداع (#" + requestId + ").")}`);
+                }
+              }
+            });
+          });
+      }, 3000);
+    }
+
+    function resetButton(btn, originalText) {
+      btn.innerHTML = originalText;
+      btn.style.background = "#20a875";
+      btn.disabled = false;
+    }
+
+    let currentResults = [];
+    let revealIndex = 0;
+    let roundNumber = 0;
+    let safeCount = 0;
+    let lossCount = 0;
+    let history = [];
+    let activeRound = false;
+
+    // رصيد النقاط الابتدائي للمستخدم
+    let userPoints = 0; 
+
+    function newRound() {
+      // التحقق من أن رصيد المستخدم يكفي لخصم 250 جنيه
+      const roundCost = 250;
+      if (userPoints < roundCost) {
+        alert("عذراً، رصيدك غير كافي! تحتاج إلى 250 جنيه على الأقل لبدء جولة جديدة.");
+        return; 
+      }
+
+      // خصم الـ 250 جنيه
+      userPoints -= roundCost;
+      
+      // تحديث عرض النقاط على الشاشة
+      document.getElementById("userPoints").innerText = userPoints;
+
+      // إنشاء 50 نتيجة جديدة
+      currentResults = [];
+
+      for(let i = 0; i < 50; i++) {
+        currentResults.push(Math.random() < 0.50);
+      }
+
+      revealIndex = 0;
+      safeCount = 0;
+      lossCount = 0;
+      activeRound = true;
+
+      roundNumber++;
+
+      const board = document.getElementById("board");
+
+      // مسح التفاحات السابقة
+      board.innerHTML = "";
+
+      // إنشاء 50 تفاحة مخفية
+      for(let i = 0; i < 50; i++) {
+        let cell = document.createElement("div");
+        cell.className = "apple";
+        cell.innerHTML = "🍎";
+        board.appendChild(cell);
+      }
+
+      document.getElementById("revealBtn").disabled = false;
+
+      document.getElementById("status").innerText =
+        "الجولة رقم " + roundNumber + " بدأت (تم خصم 250 جنيه)";
+
+      document.getElementById("roundNumber").innerText =
+        roundNumber;
+
+      updateStats();
+    }
+
+    function revealNext() {
+      if (!activeRound || revealIndex >= 50) return;
+
+      const cells = document.querySelectorAll(".apple");
+
+      // يبدأ من الصف الأخير (أسفل الشبكة)
+      const start = 45 - revealIndex;
+      const end = start + 5;
+
+      for (let i = start; i < end; i++) {
+        const cell = cells[i];
+        const result = currentResults[i];
+
+        if (result) {
+          cell.classList.add("safe");
+          cell.innerHTML = "🍏";
+          safeCount++;
+        } else {
+          cell.classList.add("loss");
+          cell.innerHTML = "❌";
+          lossCount++;
+        }
+      }
+
+      revealIndex += 5;
+
+      document.getElementById("status").innerText =
+        "تم كشف " + revealIndex + " من 50 تفاحة";
+
+      if (revealIndex >= 50) {
+        activeRound = false
+ document.getElementById("revealBtn").disabled = true;
+
+    document.getElementById("status").innerText =
+      "تم كشف جميع الصفوف";
+
+    history.unshift({
+      number: roundNumber,
+      safe: safeCount,
+      loss: lossCount
+    });
+
+    updateHistory();
+  }
+
+  updateStats();
+}
+                      
+function updateStats() {
+
+  document.getElementById("safeCount").innerText =
+    safeCount;
+      
+  document.getElementById("lossCount").innerText =
+    lossCount;
+
+  document.getElementById("roundInfo").innerHTML =
+    "عدد التفاحات المكشوفة: " + revealIndex +
+    " / 50<br>" +
+    "التفاحات السليمة: " + safeCount +
+    "<br>" +
+    "التفاحات الخاسرة: " + lossCount +
+    "<br>" +
+    "التفاحات المتبقية: " + (50 - revealIndex);
+}
+
+function updateHistory() {
+
+  const box = document.getElementById("history");
+
+  box.innerHTML = "";
+
+  history.slice(0,50).forEach(item => {
+
+    let div = document.createElement("div");
+
+    div.className = "history-item";
+
+    div.innerHTML =
+      "<span>الجولة " + item.number + "</span>" +
+      "<span style='color:#20bd7a'>🍏 " +
+      item.safe + "</span>" +
+      "<span style='color:#ef596b'>❌ " +
+      item.loss + "</span>";
+
+    box.appendChild(div);
+
+  });
+}
+
+</script>
+
+</body>
+</html>
